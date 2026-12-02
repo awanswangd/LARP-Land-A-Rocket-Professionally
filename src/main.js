@@ -6,6 +6,7 @@ import { createMetrics } from './metrics.js';
 import { createRocketMesh } from './graphics/rocket.js';
 import { createRocketPhysics } from './game/rocketPhysics.js';
 import { createDebugControls } from './game/debugControls.js';
+import { createVoiceControl } from './game/voiceControl.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
@@ -69,6 +70,8 @@ async function start() {
     rocket.reset(pad.x, Math.max(1.15, pad.topY + 0.6));
   };
   const debugControls = createDebugControls(rocket, aspect, relaunch);
+  const voice = createVoiceControl(micStream);
+  voice.resume();
   let faceWasVisible = false;
 
   // fit the video+canvas inside the window, keeping the video's aspect ratio
@@ -152,6 +155,10 @@ async function start() {
       const pad = planet.getPad();
       if (!faceWasVisible) relaunch();
       debugControls.update(dt);
+      // suara menimpa thrust dari keyboard; Space tetap jalan sebagai cadangan
+      const voiceThrust = voice.update();
+      if (voiceThrust > 0.05) rocket.setThrust(voiceThrust);
+      rocket.step(dt, pad);
       rocket.step(dt, pad);
       rocket.collide(pad, planet.state);
       rocketView.sync(rocket);
@@ -172,7 +179,7 @@ async function start() {
       const r = rocket.state;
       hud.textContent =
         `${fpsLine}\n${latencyLine}${roll}${micStream ? '' : ' · NO MIC'}\n` +
-        `rocket y ${r.y.toFixed(2)} · vy ${r.vy.toFixed(2)} · ${rocket.mode}`;
+        `rocket y ${r.y.toFixed(2)} · vy ${r.vy.toFixed(2)} · ${rocket.mode} · mic ${voice.level.toFixed(2)}`;
       const rec = recorder.isRecording();
       recBtn.classList.toggle('recording', rec);
       recBtn.textContent = rec ? `■ Stop ${fmtTime(recorder.elapsed())}` : '● Record';
