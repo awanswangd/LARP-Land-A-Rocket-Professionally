@@ -203,5 +203,16 @@ export function createHeadPlanet(aspect) {
     paint(paletteName === 'moon' ? 'mars' : 'moon');
   }
 
-  return { object: root, update, hide, tick, togglePalette, state };
+  function getPad() {
+    const t = (state.rollDeg * Math.PI) / 180;
+    const d = state.radius * 1.055;
+    return {
+      x: state.x + Math.sin(t) * d,
+      topY: state.y + Math.cos(t) * d,
+      width: state.radius * 0.6,
+      tiltDeg: state.rollDeg,
+    };
+  }
+
+  return { object: root, update, hide, tick, togglePalette, state, getPad };
 }

@@ -3,6 +3,9 @@ import { createScene } from './graphics/scene3D.js';
 import { createHeadPlanet } from './graphics/headPlanet.js';
 import { createRecorder } from './recorder.js';
 import { createMetrics } from './metrics.js';
+import { createRocketMesh } from './graphics/rocket.js';
+import { createRocketPhysics } from './game/rocketPhysics.js';
+import { createDebugControls } from './game/debugControls.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
@@ -57,6 +60,16 @@ async function start() {
   scene.add(planet.object);
   const recorder = createRecorder({ video, sceneCanvas: renderer.domElement, micStream });
   const metrics = createMetrics();
+
+  const rocketView = createRocketMesh();
+  scene.add(rocketView.object);
+  const rocket = createRocketPhysics();
+  const relaunch = () => {
+    const pad = planet.getPad();
+    rocket.reset(pad.x, Math.max(1.15, pad.topY + 0.6));
+  };
+  const debugControls = createDebugControls(rocket, aspect, relaunch);
+  let faceWasVisible = false;
 
   // fit the video+canvas inside the window, keeping the video's aspect ratio
   function fit() {
@@ -135,6 +148,18 @@ async function start() {
     }
 
     planet.tick(dt);
+    if (planet.state.visible) {
+      const pad = planet.getPad();
+      if (!faceWasVisible) relaunch();
+      debugControls.update(dt);
+      rocket.step(dt, pad);
+      rocket.collide(pad, planet.state);
+      rocketView.sync(rocket);
+    } else {
+      rocketView.object.visible = false;
+    }
+    faceWasVisible = planet.state.visible;
+
     renderer.render(scene, camera);
     metrics.frameRendered(now);
     if (newFrame) metrics.frameLatency(performance.now() - captureTime);
@@ -144,7 +169,10 @@ async function start() {
       lastHud = now;
       const [fpsLine, latencyLine] = metrics.hudLines();
       const roll = planet.state.visible ? ` · roll ${planet.state.rollDeg.toFixed(0)}°` : '';
-      hud.textContent = `${fpsLine}\n${latencyLine}${roll}${micStream ? '' : ' · NO MIC'}`;
+      const r = rocket.state;
+      hud.textContent =
+        `${fpsLine}\n${latencyLine}${roll}${micStream ? '' : ' · NO MIC'}\n` +
+        `rocket y ${r.y.toFixed(2)} · vy ${r.vy.toFixed(2)} · ${rocket.mode}`;
       const rec = recorder.isRecording();
       recBtn.classList.toggle('recording', rec);
       recBtn.textContent = rec ? `■ Stop ${fmtTime(recorder.elapsed())}` : '● Record';
