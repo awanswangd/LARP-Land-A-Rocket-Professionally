@@ -7,6 +7,8 @@ import { createRocketMesh } from './graphics/rocket.js';
 import { createRocketPhysics } from './game/rocketPhysics.js';
 import { createDebugControls } from './game/debugControls.js';
 import { createVoiceControl } from './game/voiceControl.js';
+import { createHandTracker } from './vision/handTracker.js';
+import { createHandControl } from './game/handControl.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
@@ -55,6 +57,8 @@ async function start() {
 
   statusEl.textContent = 'Loading face model...';
   const tracker = await createTracker();
+  statusEl.textContent = 'Loading hand model...';
+  const handTracker = await createHandTracker();
 
   const { renderer, scene, camera, resize } = createScene(mirror, aspect);
   const planet = createHeadPlanet(aspect);
@@ -70,6 +74,7 @@ async function start() {
     rocket.reset(pad.x, Math.max(1.15, pad.topY + 0.6));
   };
   const debugControls = createDebugControls(rocket, aspect, relaunch);
+  const handControl = createHandControl(handTracker, rocket, aspect);
   const voice = createVoiceControl(micStream);
   voice.resume();
   let faceWasVisible = false;
@@ -155,6 +160,7 @@ async function start() {
       const pad = planet.getPad();
       if (!faceWasVisible) relaunch();
       debugControls.update(dt);
+      handControl.update(video, now, dt);
       // suara menimpa thrust dari keyboard; Space tetap jalan sebagai cadangan
       const voiceThrust = voice.update();
       if (voiceThrust > 0.05) rocket.setThrust(voiceThrust);
@@ -179,7 +185,7 @@ async function start() {
       const r = rocket.state;
       hud.textContent =
         `${fpsLine}\n${latencyLine}${roll}${micStream ? '' : ' · NO MIC'}\n` +
-        `rocket y ${r.y.toFixed(2)} · vy ${r.vy.toFixed(2)} · ${rocket.mode} · mic ${voice.level.toFixed(2)}`;
+        `rocket y ${r.y.toFixed(2)} · vy ${r.vy.toFixed(2)} · ${rocket.mode} · mic ${voice.level.toFixed(2)} · hand ${handControl.seen ? handControl.offset.toFixed(2) : '--'}`;
       const rec = recorder.isRecording();
       recBtn.classList.toggle('recording', rec);
       recBtn.textContent = rec ? `■ Stop ${fmtTime(recorder.elapsed())}` : '● Record';
