@@ -77,6 +77,21 @@ async function start() {
   const handControl = createHandControl(handTracker, rocket, aspect);
   const voice = createVoiceControl(micStream);
   voice.resume();
+  const rocketSound = new Audio(new URL('./assets/rocket-booster.mp3', import.meta.url));
+  rocketSound.loop = true;
+  rocketSound.volume = 0.65;
+  let rocketSoundActive = false;
+  function setRocketSoundActive(active) {
+    if (active === rocketSoundActive) return;
+    rocketSoundActive = active;
+    if (active) {
+      rocketSound.currentTime = 0;
+      rocketSound.play().catch((err) => console.error('Unable to play rocket sound:', err));
+    } else {
+      rocketSound.pause();
+      rocketSound.currentTime = 0;
+    }
+  }
   let faceWasVisible = false;
 
   // fit the video+canvas inside the window, keeping the video's aspect ratio
@@ -167,8 +182,10 @@ async function start() {
       rocket.step(dt, pad);
       rocket.step(dt, pad);
       rocket.collide(pad, planet.state);
+      setRocketSoundActive(voice.rawLevel > 0.05 && rocket.mode === 'flying');
       rocketView.sync(rocket);
     } else {
+      setRocketSoundActive(false);
       rocketView.object.visible = false;
     }
     faceWasVisible = planet.state.visible;
