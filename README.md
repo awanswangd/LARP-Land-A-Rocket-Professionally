@@ -20,7 +20,7 @@ Hasilnya bisa direkam sebagai video bersuara langsung dari browser.
 | --- | --- | --- | --- |
 | M. Hafizurrahman Akbar | 123140123 | [@awanswangd](https://github.com/awanswangd) | **Planet maker**: setup proyek (Vite) & deploy, deteksi wajah (FaceLandmarker), planet low-poly di kepala + landing pad (`headPlanet.js`), scene Three.js, perekam video (`recorder.js`), pengukuran FPS & latensi (`metrics.js`) |
 | Jordy Anugrah Akbar | 123140141 | [@jordyakbar1](https://github.com/jordyakbar1) | **Roket**: model roket low-poly (`rocket.js`), fisika roket (`rocketPhysics.js`), kontrol keyboard cadangan (`debugControls.js`), efek suara booster |
-| M. Gymnastiar Syahputra | 123140135 | [@gymnas](https://github.com/Evooolvee) | **Kontrol**: kontrol dorongan dari volume mikrofon (`voiceControl.js`), kontrol kiri-kanan dari telapak tangan (`handTracker.js`, `handControl.js`) |
+| M. Gymnastiar Syahputra | 123140135 | [@Evooolvee](https://github.com/Evooolvee) | **Kontrol**: kontrol dorongan dari volume mikrofon (`voiceControl.js`), kontrol kiri-kanan dari telapak tangan (`handTracker.js`, `handControl.js`) |
 
 ---
 
