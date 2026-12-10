@@ -9,6 +9,8 @@ import { createDebugControls } from './game/debugControls.js';
 import { createVoiceControl } from './game/voiceControl.js';
 import { createHandTracker } from './vision/handTracker.js';
 import { createHandControl } from './game/handControl.js';
+import { randomSpawn } from './game/spawn.js';
+import { createThrusterSound } from './audio/thrusterSound.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
@@ -70,28 +72,16 @@ async function start() {
   scene.add(rocketView.object);
   const rocket = createRocketPhysics();
   const relaunch = () => {
-    const pad = planet.getPad();
-    rocket.reset(pad.x, Math.max(1.15, pad.topY + 0.6));
+    const { x, y } = randomSpawn(planet.getPad(), aspect);
+    rocket.reset(x, y);
   };
   const debugControls = createDebugControls(rocket, aspect, relaunch);
   const handControl = createHandControl(handTracker, rocket, aspect);
   const voice = createVoiceControl(micStream);
   voice.resume();
-  const rocketSound = new Audio(new URL('./assets/rocket-booster.mp3', import.meta.url));
-  rocketSound.loop = true;
-  rocketSound.volume = 0.65;
-  let rocketSoundActive = false;
-  function setRocketSoundActive(active) {
-    if (active === rocketSoundActive) return;
-    rocketSoundActive = active;
-    if (active) {
-      rocketSound.currentTime = 0;
-      rocketSound.play().catch((err) => console.error('Unable to play rocket sound:', err));
-    } else {
-      rocketSound.pause();
-      rocketSound.currentTime = 0;
-    }
-  }
+  const thruster = createThrusterSound(
+    new Audio(new URL('./assets/rocket-booster.mp3', import.meta.url)),
+  );
   let faceWasVisible = false;
 
   // fit the video+canvas inside the window, keeping the video's aspect ratio
@@ -182,10 +172,10 @@ async function start() {
       rocket.step(dt, pad);
       rocket.step(dt, pad);
       rocket.collide(pad, planet.state);
-      setRocketSoundActive(voice.rawLevel > 0.05 && rocket.mode === 'flying');
+      thruster.update(voice.level, rocket.mode === 'flying', dt);
       rocketView.sync(rocket);
     } else {
-      setRocketSoundActive(false);
+      thruster.update(0, false, dt);
       rocketView.object.visible = false;
     }
     faceWasVisible = planet.state.visible;
