@@ -1,4 +1,4 @@
-@ -0,0 +1,245 @@
+
 **App: https://awanswangd.github.io/LARP-Land-A-Rocket-Professionally/**
 
 # LARP: Land A Rocket "Professionally" (Planet Head: Rocket Landing)
@@ -35,9 +35,9 @@ Hasilnya bisa direkam sebagai video bersuara langsung dari browser.
 | --- | --- |
 | Bersuara / meniup ke mikrofon | Dorongan roket ke atas (makin keras, makin kuat) |
 | Geser telapak tangan ke kiri / kanan | Roket bergerak ke kiri / kanan (tangan di tengah = roket diam) |
-| `N` | Luncurkan roket lagi (posisi awal acak) |
+| `R` atau tombol **Coba lagi** | Luncurkan roket lagi (posisi awal acak), juga dari layar "Misi gagal" |
 | `M` | Ganti planet Bulan / Mars |
-| `R` atau tombol **Record** | Mulai / berhenti merekam (file video terunduh otomatis) |
+| `Q` atau tombol **Record** | Mulai / berhenti merekam (file video terunduh otomatis) |
 | `L` | Cetak statistik FPS & latensi ke console |
 | `Space`, `←`, `→` | Kontrol keyboard cadangan untuk uji coba |
 
@@ -71,7 +71,10 @@ Buka alamat yang tampil di terminal (biasanya `http://localhost:5173`). Kamera &
 | Roket naik melawan gravitasi + api roket yang membesar | Berbasis **audio** (volume suara) | Volume mikrofon di atas ambang noise | `voiceControl.js`, `rocketPhysics.js`, `rocket.js` |
 | Suara booster yang makin keras dan tinggi mengikuti suara | Efek **audio** | Level suara pemain | `thrusterSound.js` |
 | Roket bergeser kiri/kanan | Berbasis **landmark tangan** (gestur) | Posisi telapak tangan terhadap tengah layar | `handTracker.js`, `handControl.js` |
-| Roket mendarat atau meledak (hilang) | Gameplay | Kecepatan sentuh vs batas aman, posisi terhadap pad/planet | `rocketPhysics.js` |
+| Roket mendarat di pad, atau meledak | Gameplay | Kecepatan sentuh vs batas aman, posisi terhadap pad/planet | `rocketPhysics.js` |
+| Ledakan low-poly (bola api, serpihan, asap), getar layar, dan suara ledakan | Visual + **audio** | Roket jatuh terlalu keras, menabrak planet, atau jatuh keluar layar | `explosion.js`, `explosionSound.js` |
+| Panah penunjuk posisi roket saat roket di luar layar | Visual | Roket berada di atas atau di samping layar (mis. saat peluncuran) | `offscreenIndicator.js` |
+| Layar "Misi gagal" dengan tombol coba lagi | Antarmuka | Roket meledak (muncul setelah ±1 detik) | `retryScreen.js` |
 | Rekam video bersuara | Fitur rekam | Tombol Record / tombol `R` | `recorder.js` |
 
 Efek yang dipicu gestur / suara (bukan tombol): dorongan roket (suara), gerak kiri-kanan (tangan), dan planet (wajah).
@@ -110,7 +113,7 @@ flowchart TD
 - **Smoothing di semua input.** Landmark wajah, posisi tangan, dan level suara dihaluskan (lerp / attack-release) agar tidak bergetar. Deteksi tangan dijalankan tiap ±70 ms saja supaya FPS tidak turun.
 - **Suara dipakai sebagai level, bukan sebagai kata.** Volume (RMS) dikurangi *noise floor*, lalu dinormalkan 0-1 menjadi dorongan. Auto-gain dan noise suppression dimatikan agar tiupan tetap terbaca.
 - **Perekaman lewat canvas gabungan.** `MediaRecorder` hanya bisa merekam satu canvas, jadi video kamera dan lapisan 3D digabung ke satu canvas lalu direkam bersama audio mikrofon.
-- **Gaya low-poly (planet 320 segitiga, roket dari poligon datar).** Ringan untuk GPU laptop biasa sehingga FPS terjaga.
+- **Gaya low-poly (planet 320 segitiga, roket 3D dari bentuk dasar ±240 segitiga dengan flat shading).** Ringan untuk GPU laptop biasa sehingga FPS terjaga.
 
 ---
 
@@ -128,7 +131,9 @@ src/
   graphics/
     scene3D.js                Scene, kamera ortografik, lampu
     headPlanet.js             Planet low-poly + landing pad
-    rocket.js                 Roket low-poly + api
+    rocket.js                 Roket 3D low-poly + api
+    explosion.js              Ledakan low-poly (bola api, serpihan, asap)
+    offscreenIndicator.js     Panah penunjuk roket di luar layar
   game/
     rocketPhysics.js          Gravitasi, thrust, gerak X, pendaratan/tabrakan
     spawn.js                  Posisi awal roket acak
@@ -137,6 +142,9 @@ src/
     debugControls.js          Kontrol keyboard cadangan
   audio/
     thrusterSound.js          Suara booster mengikuti level suara
+    explosionSound.js         Suara ledakan (Web Audio, tanpa file)
+  ui/
+    retryScreen.js            Layar "Misi gagal" + tombol coba lagi
   assets/rocket-booster.mp3   Efek suara booster
 .github/workflows/deploy.yml  Build + deploy ke GitHub Pages
 ```
@@ -167,9 +175,11 @@ Definisi (diukur otomatis oleh `metrics.js`, tekan `L` untuk mencetak ringkasan)
 - [x] Pendaratan mulus / tabrakan (roket mendarat dan ikut kepala, atau hilang saat jatuh terlalu keras)
 - [x] Rekam video bersuara, FPS & latensi di layar
 - [x] Deploy HTTPS lewat GitHub Pages
-- [ ] Timer pendaratan 3 detik, layar menang/kalah, efek ledakan
-- [ ] Mulai/ulang dengan gestur jempol
-- [ ] Rintangan saat membuka mulut
+- [x] Efek ledakan saat roket jatuh terlalu keras, menabrak planet, atau keluar layar
+- [x] Panah penunjuk roket saat berada di luar layar
+- [x] Layar "Misi gagal" dengan tombol coba lagi
+- [ ] Timer pendaratan 3 detik dan layar menang
+
 <!-- TODO: sesuaikan daftar ini dengan kondisi akhir sebelum submit 17 Des -->
 
 ## Keterbatasan
@@ -207,15 +217,16 @@ Kami memakai **Claude (Anthropic)** sebagai asisten untuk bagian berikut, dan se
 | `recorder.js`, `metrics.js` (rekam canvas + mic, FPS/latensi) | Draf kode dan penjelasan |
 | `rocket.js`, `rocketPhysics.js`, `debugControls.js` | Draf kode awal dibuat dengan bantuan AI, lalu dipakai dan disetel kelompok |
 | `spawn.js`, `thrusterSound.js` | Draf kode dengan bantuan AI |
+| `explosion.js`, `explosionSound.js`, `offscreenIndicator.js`, `retryScreen.js` | Draf kode dengan bantuan AI |
 | `.github/workflows/deploy.yml`, panduan deploy | Dibuat dengan bantuan AI |
-| `voiceControl.js`, `handTracker.js`, `handControl.js` | [ISI oleh anggota yang mengerjakan: dibantu AI atau tidak, dan bagian mana] |
+| `voiceControl.js`, `handTracker.js`, `handControl.js` | Draf kode dengan bantuan AI |
 | README ini | Draf awal dengan bantuan AI, lalu diperiksa dan diedit kelompok |
 
 ## Sumber aset dan lisensi
 
 | Aset | Sumber |
 | --- | --- |
-| `src/assets/rocket-booster.mp3` | [ISI sumber dan lisensi] |
+| `src/assets/rocket-booster.mp3` |  |
 | Model MediaPipe (face_landmarker, hand_landmarker) | Google MediaPipe, Apache-2.0 |
 | MediaPipe Tasks Vision `1.2.3` | Google, Apache-2.0 |
 | Three.js `0.187.0` | MIT |
