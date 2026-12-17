@@ -188,7 +188,6 @@ Definisi (diukur otomatis oleh `metrics.js`, tekan `L` untuk mencetak ringkasan)
 - [x] Layar "Misi gagal" dengan tombol coba lagi
 - [x] Timer pendaratan 3 detik dengan lingkaran progres, layar menang, konfeti, dan suara kemenangan
 
-<!-- TODO: sesuaikan daftar ini dengan kondisi akhir sebelum submit 17 Des -->
 
 ## Keterbatasan
 
@@ -203,16 +202,23 @@ Definisi (diukur otomatis oleh `metrics.js`, tekan `L` untuk mencetak ringkasan)
 
 ## Logbook mingguan
 
-| Minggu | Tanggal | Anggota | Kegiatan |
-| --- | --- | --- | --- |
-| P13 | 25 Nov | Hafiz Akbar | Setup Vite, deteksi wajah, planet 3D di kepala, perekam video, pengukur FPS/latensi, deploy GitHub Pages |
-| P14 | 2 Des | [ISI NAMA] (@jordyakbar1) | Roket low-poly, fisika roket, kontrol keyboard sederhana |
-| P14 | 2 Des | [ISI NAMA] (@gymnas) | Kontrol dorongan roket dari volume mikrofon |
-| P15 | 9 Des | [ISI NAMA] (@gymnas) | Kontrol gerak kiri-kanan roket dengan posisi telapak tangan |
-| P15 | 10 Des | [ISI NAMA] (@jordyakbar1) | Efek suara booster, perbarui deskripsi kontrol |
-| P15 | [tgl] | Hafiz Akbar | Planet bulat low-poly, landing pad ikut kemiringan kepala, posisi awal roket acak, suara booster mengikuti level suara, README |
+Disusun dari riwayat commit di repo (`git log`). Satu baris = satu sesi kerja anggota.
 
-<!-- TODO: tiap anggota menambah baris tentang apa yang dikerjakan, kendala, dan rencana minggu berikutnya -->
+| Minggu | Tanggal | Anggota | Kegiatan | Commit |
+| --- | --- | --- | --- | --- |
+| P13 | 25 Nov | Hafiz Akbar | Setup proyek Vite + workflow deploy GitHub Pages, deteksi wajah (FaceLandmarker), planet 3D di kepala, scene Three.js, perekam video, pengukur FPS/latensi | `dd7b055` |
+| P14 | 2 Des | Jordy Anugrah Akbar | Model roket, fisika roket (gravitasi, thrust, pendaratan/tabrakan), kontrol keyboard sederhana | `ff3ce7e` |
+| P14 | 2 Des | M. Gymnastiar Syahputra | Kontrol dorongan roket dari volume mikrofon (`voiceControl.js`) | `4da77ab` |
+| P15 | 9 Des | M. Gymnastiar Syahputra | Kontrol gerak kiri-kanan roket dari posisi telapak tangan (`handTracker.js`, `handControl.js`) | `864d1e6` |
+| P15 | 10 Des | Jordy Anugrah Akbar | Efek suara booster roket, penyesuaian kontrol suara, perbarui deskripsi kontrol | `2117e56` |
+| P15 | 10 Des | Hafiz Akbar | Posisi awal roket acak (`spawn.js`), suara booster mengikuti level suara (`thrusterSound.js`), README awal | `cbbdcd6`, `e5b835e` |
+| P15 | 10 Des | M. Gymnastiar Syahputra | Perbaikan username GitHub di README | `06bf626`, `ced6c3e` |
+| P16 | 17 Des | M. Gymnastiar Syahputra | Panah penunjuk posisi roket saat di luar layar (`offscreenIndicator.js`) | `57a32f7` |
+| P16 | 17 Des | Jordy Anugrah Akbar | Animasi ledakan low-poly dan suara ledakan (`explosion.js`, `explosionSound.js`) | `d9563e4` |
+| P16 | 17 Des | Hafiz Akbar | Layar "Misi gagal" + tombol coba lagi, roket 3D low-poly, kontrol luncur ulang (R) dan rekam (Q), update README | `c3c3000`, `6fdeb91`, `4ac722d` |
+| P16 | 17 Des | Hafiz Akbar | Timer pendaratan 3 detik, lingkaran progres, konfeti, suara kemenangan, layar "Pendaratan sukses", batas render 60 FPS + waktu per tahap di HUD | `ca33fae` |
+| P16 | 17 Des | Hafiz Akbar | Pengukuran FPS kamera di HUD, permintaan kamera 30 FPS, batas render dilepas | `eadeb08`, `4756953` |
+
 
 ## Bagian yang dibantu AI
 
