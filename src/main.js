@@ -48,7 +48,12 @@ const fmtTime = (s) =>
  * @returns {Promise<MediaStream>}
  */
 async function openMedia() {
-  const videoConstraints = { width: 1280, height: 720, facingMode: 'user' };
+  const videoConstraints = {
+    width: { ideal: 1280 },
+    height: { ideal: 720 },
+    frameRate: { ideal: 30 }, // ask for 30; without it some webcams pick a slow 720p mode
+    facingMode: 'user',
+  };
   try {
     return await navigator.mediaDevices.getUserMedia({
       video: videoConstraints,
@@ -152,6 +157,7 @@ async function start() {
       // session averages for the README table
       console.table({
         resolution: `${video.videoWidth}x${video.videoHeight}`,
+        'camera setting FPS': stream.getVideoTracks()[0]?.getSettings().frameRate,
         ...metrics.summary(),
         recording: recorder.isRecording(),
       });
@@ -170,6 +176,7 @@ async function start() {
   if (useRVFC) {
     const onFrame = (now, meta) => {
       pendingFrame = true;
+      metrics.cameraFrame(now);
       captureTime = meta.captureTime ?? meta.receiveTime ?? now;
       video.requestVideoFrameCallback(onFrame);
     };

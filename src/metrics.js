@@ -62,6 +62,7 @@ function createRollingStat(windowSize = 60, warmup = 30) {
 export function createMetrics() {
   const render = createRateCounter();
   const detect = createRateCounter();
+  const camera = createRateCounter();
   const inference = createRollingStat();
   const latency = createRollingStat();
   /** Per-part timings in ms (name -> rolling stat), e.g. hand tracking or drawing. */
@@ -76,6 +77,9 @@ export function createMetrics() {
       detect.tick(now);
       inference.add(ms);
     },
+
+    /** The webcam delivered a new frame (counted even if the loop is busy). @param {number} now ms timestamp */
+    cameraFrame(now) { camera.tick(now); },
 
     /** A camera frame is now on screen. @param {number} ms time since it was captured */
     frameLatency(ms) { latency.add(ms); },
@@ -93,7 +97,7 @@ export function createMetrics() {
     /** Three text lines for the on-screen HUD (the last one lists the per-part timings). */
     hudLines() {
       return [
-        `render ${render.rate.toFixed(0)} FPS · detect ${detect.rate.toFixed(0)} FPS` +
+        `camera ${camera.rate.toFixed(0)} · render ${render.rate.toFixed(0)} FPS · detect ${detect.rate.toFixed(0)} FPS` +
           ` · infer ${inference.recentAverage().toFixed(1)} ms`,
         `latency ${latency.recentAverage().toFixed(0)} ms` +
           ` (avg ${latency.sessionAverage().toFixed(0)}, max ${latency.max().toFixed(0)})`,
@@ -105,6 +109,7 @@ export function createMetrics() {
     /** Session averages as a plain object (for console.table / the README). */
     summary(now = performance.now()) {
       return {
+        'camera FPS (avg)': camera.average(now).toFixed(1),
         'render FPS (avg)': render.average(now).toFixed(1),
         'detect FPS (avg)': detect.average(now).toFixed(1),
         'inference ms (avg)': inference.sessionAverage().toFixed(1),
