@@ -29,13 +29,13 @@ Hasilnya bisa direkam sebagai video bersuara langsung dari browser.
 1. Buka URL aplikasi di **Google Chrome / Edge** (disarankan), lalu klik **Start camera**.
 2. Izinkan akses **kamera** dan **mikrofon**. Tunggu beberapa detik sampai model wajah dan tangan selesai dimuat.
 3. Hadapkan wajah ke kamera. Wajahmu menjadi planet, lalu roket muncul dari atas.
-4. Kendalikan roket, lalu mendaratlah dengan pelan di atas landing pad oranye.
+4. Kendalikan roket, lalu mendaratlah dengan pelan di atas landing pad oranye dan pertahankan **3 detik** sampai lingkaran hijau penuh (jaga kepala tetap tegak, miring kurang dari 20°).
 
 | Kontrol | Fungsi |
 | --- | --- |
 | Bersuara / meniup ke mikrofon | Dorongan roket ke atas (makin keras, makin kuat) |
 | Geser telapak tangan ke kiri / kanan | Roket bergerak ke kiri / kanan (tangan di tengah = roket diam) |
-| `R` atau tombol **Coba lagi** | Luncurkan roket lagi (posisi awal acak), juga dari layar "Misi gagal" |
+| `R` atau tombol **Coba lagi / Main lagi** | Luncurkan roket lagi (posisi awal acak), juga dari layar "Misi gagal" dan "Pendaratan sukses" |
 | `M` | Ganti planet Bulan / Mars |
 | `Q` atau tombol **Record** | Mulai / berhenti merekam (file video terunduh otomatis) |
 | `L` | Cetak statistik FPS & latensi ke console |
@@ -75,7 +75,9 @@ Buka alamat yang tampil di terminal (biasanya `http://localhost:5173`). Kamera &
 | Ledakan low-poly (bola api, serpihan, asap), getar layar, dan suara ledakan | Visual + **audio** | Roket jatuh terlalu keras, menabrak planet, atau jatuh keluar layar | `explosion.js`, `explosionSound.js` |
 | Panah penunjuk posisi roket saat roket di luar layar | Visual | Roket berada di atas atau di samping layar (mis. saat peluncuran) | `offscreenIndicator.js` |
 | Layar "Misi gagal" dengan tombol coba lagi | Antarmuka | Roket meledak (muncul setelah ±1 detik) | `retryScreen.js` |
-| Rekam video bersuara | Fitur rekam | Tombol Record / tombol `R` | `recorder.js` |
+| Lingkaran progres hijau + bunyi bip tiap detik | Visual + **audio** | Roket berada di zona pendaratan aman (di atas pad, pelan, kepala miring < 20°) | `landingTimer.js`, `landingRing.js`, `landingSounds.js` |
+| Hujan konfeti, fanfare, dan layar "Pendaratan sukses" | Visual + **audio** + antarmuka | Bertahan 3 detik berturut-turut di zona aman | `confetti.js`, `landingSounds.js`, `victoryScreen.js` |
+| Rekam video bersuara | Fitur rekam | Tombol Record / tombol `Q` | `recorder.js` |
 
 Efek yang dipicu gestur / suara (bukan tombol): dorongan roket (suara), gerak kiri-kanan (tangan), dan planet (wajah).
 
@@ -108,6 +110,7 @@ flowchart TD
 
 - **Semua di browser (MediaPipe Tasks Vision + Three.js + Web Audio).** Tidak perlu server, bisa dibuka siapa saja lewat URL HTTPS, dan data kamera/mikrofon tidak keluar dari perangkat.
 - **Deteksi dan render dipisah.** Kamera hanya ±15-30 FPS, sedangkan layar bisa 60+ FPS. Deteksi hanya jalan saat ada frame kamera baru, sedangkan roket dan animasi tetap digambar tiap refresh layar supaya gerakannya mulus.
+- **Frame rate render dibatasi 60 FPS** (`MAX_RENDER_FPS` di `main.js`). Layar 120 Hz tidak perlu menggambar ulang 120 kali per detik; GPU yang sama dipakai model wajah dan tangan MediaPipe, jadi menghemat render memberi ruang bagi deteksi.
 - **Scene memakai koordinat video (kamera ortografik).** Titik landmark bisa dipakai langsung tanpa konversi, sehingga planet pas menutupi kepala. Tampilan di-mirror lewat CSS, jadi tangan di kiri layar menggerakkan roket ke kiri layar.
 - **Pose kepala dari matriks transformasi MediaPipe.** Planet dan landing pad ikut miring; sudut roll dipakai sebagai syarat pendaratan.
 - **Smoothing di semua input.** Landmark wajah, posisi tangan, dan level suara dihaluskan (lerp / attack-release) agar tidak bergetar. Deteksi tangan dijalankan tiap ±70 ms saja supaya FPS tidak turun.
@@ -134,17 +137,22 @@ src/
     rocket.js                 Roket 3D low-poly + api
     explosion.js              Ledakan low-poly (bola api, serpihan, asap)
     offscreenIndicator.js     Panah penunjuk roket di luar layar
+    landingRing.js            Lingkaran progres timer pendaratan
+    confetti.js               Hujan konfeti saat menang
   game/
     rocketPhysics.js          Gravitasi, thrust, gerak X, pendaratan/tabrakan
     spawn.js                  Posisi awal roket acak
+    landingTimer.js           Timer 3 detik di zona aman (aturan menang)
     voiceControl.js           Volume mic menjadi level dorongan
     handControl.js            Posisi tangan menjadi gerak kiri-kanan
     debugControls.js          Kontrol keyboard cadangan
   audio/
     thrusterSound.js          Suara booster mengikuti level suara
     explosionSound.js         Suara ledakan (Web Audio, tanpa file)
+    landingSounds.js          Bip hitung mundur + fanfare kemenangan (Web Audio)
   ui/
     retryScreen.js            Layar "Misi gagal" + tombol coba lagi
+    victoryScreen.js          Layar "Pendaratan sukses" + tombol main lagi
   assets/rocket-booster.mp3   Efek suara booster
 .github/workflows/deploy.yml  Build + deploy ke GitHub Pages
 ```
@@ -178,7 +186,7 @@ Definisi (diukur otomatis oleh `metrics.js`, tekan `L` untuk mencetak ringkasan)
 - [x] Efek ledakan saat roket jatuh terlalu keras, menabrak planet, atau keluar layar
 - [x] Panah penunjuk roket saat berada di luar layar
 - [x] Layar "Misi gagal" dengan tombol coba lagi
-- [ ] Timer pendaratan 3 detik dan layar menang
+- [x] Timer pendaratan 3 detik dengan lingkaran progres, layar menang, konfeti, dan suara kemenangan
 
 <!-- TODO: sesuaikan daftar ini dengan kondisi akhir sebelum submit 17 Des -->
 
@@ -218,6 +226,7 @@ Kami memakai **Claude (Anthropic)** sebagai asisten untuk bagian berikut, dan se
 | `rocket.js`, `rocketPhysics.js`, `debugControls.js` | Draf kode awal dibuat dengan bantuan AI, lalu dipakai dan disetel kelompok |
 | `spawn.js`, `thrusterSound.js` | Draf kode dengan bantuan AI |
 | `explosion.js`, `explosionSound.js`, `offscreenIndicator.js`, `retryScreen.js` | Draf kode dengan bantuan AI |
+| `landingTimer.js`, `landingRing.js`, `confetti.js`, `landingSounds.js`, `victoryScreen.js` | Draf kode dengan bantuan AI |
 | `.github/workflows/deploy.yml`, panduan deploy | Dibuat dengan bantuan AI |
 | `voiceControl.js`, `handTracker.js`, `handControl.js` | Draf kode dengan bantuan AI |
 | README ini | Draf awal dengan bantuan AI, lalu diperiksa dan diedit kelompok |

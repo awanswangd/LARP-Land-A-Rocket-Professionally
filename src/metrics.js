@@ -64,6 +64,8 @@ export function createMetrics() {
   const detect = createRateCounter();
   const inference = createRollingStat();
   const latency = createRollingStat();
+  /** Per-part timings in ms (name -> rolling stat), e.g. hand tracking or drawing. */
+  const stages = new Map();
 
   return {
     /** A frame was drawn to the screen. @param {number} now ms timestamp */
@@ -78,13 +80,25 @@ export function createMetrics() {
     /** A camera frame is now on screen. @param {number} ms time since it was captured */
     frameLatency(ms) { latency.add(ms); },
 
-    /** Two text lines for the on-screen HUD. */
+    /**
+     * How long one part of the frame took, to find what is slowing the app down.
+     * @param {string} name e.g. 'hand', 'render', 'loop'
+     * @param {number} ms
+     */
+    stageTime(name, ms) {
+      if (!stages.has(name)) stages.set(name, createRollingStat(60, 10));
+      stages.get(name).add(ms);
+    },
+
+    /** Three text lines for the on-screen HUD (the last one lists the per-part timings). */
     hudLines() {
       return [
         `render ${render.rate.toFixed(0)} FPS · detect ${detect.rate.toFixed(0)} FPS` +
           ` · infer ${inference.recentAverage().toFixed(1)} ms`,
         `latency ${latency.recentAverage().toFixed(0)} ms` +
           ` (avg ${latency.sessionAverage().toFixed(0)}, max ${latency.max().toFixed(0)})`,
+        'ms per frame: ' +
+          ([...stages].map(([name, stat]) => `${name} ${stat.recentAverage().toFixed(1)}`).join(' · ') || '...'),
       ];
     },
 
@@ -96,6 +110,9 @@ export function createMetrics() {
         'inference ms (avg)': inference.sessionAverage().toFixed(1),
         'capture-to-render latency ms (avg)': latency.sessionAverage().toFixed(1),
         'capture-to-render latency ms (max)': latency.max().toFixed(1),
+        ...Object.fromEntries(
+          [...stages].map(([name, stat]) => [`${name} ms per frame (avg)`, stat.sessionAverage().toFixed(1)]),
+        ),
       };
     },
   };

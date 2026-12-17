@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // This makes landmark -> scene mapping trivial and keeps the mask aligned with the video.
 export function createScene(container, aspect) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setClearColor(0x000000, 0);
   container.appendChild(renderer.domElement);
 

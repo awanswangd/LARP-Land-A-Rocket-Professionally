@@ -4,24 +4,30 @@
  * @module audio/explosionSound
  */
 
+/** One second and a bit of white noise. */
+function makeNoise(ctx) {
+  const length = Math.floor(ctx.sampleRate * 1.4);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
 /** @param {AudioContext} [sharedContext] reuse an existing context if there is one */
 export function createExplosionSound(sharedContext) {
-  let ctx = sharedContext ?? null;
+  const ctx = sharedContext ?? new AudioContext();
+  // made once now, so the first crash doesn't stall a frame while generating the noise
+  const noiseBuffer = makeNoise(ctx);
 
   return {
     /** Play one explosion. @param {number} [volume] 0..1 */
     play(volume = 0.5) {
-      ctx ??= new AudioContext();
       if (ctx.state === 'suspended') ctx.resume();
       const now = ctx.currentTime;
 
       // noise burst: bright at first, then muffled
-      const length = Math.floor(ctx.sampleRate * 1.4);
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
       const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
+      noise.buffer = noiseBuffer;
       const lowpass = ctx.createBiquadFilter();
       lowpass.type = 'lowpass';
       lowpass.frequency.setValueAtTime(2400, now);

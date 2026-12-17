@@ -88,6 +88,14 @@ export function createRocketPhysics(cfg = PHYSICS) {
     return mode;
   }
 
+  /** Put the rocket down on the pad (used when the landing timer is won while hovering). */
+  function forceLand() {
+    if (mode !== 'flying') return;
+    mode = 'landed';
+    state.vx = 0;
+    state.vy = 0;
+  }
+
   function inSafeZone(pad) {
     return (
       Math.abs(state.x - pad.x) < pad.width * 0.6 &&
@@ -106,6 +114,7 @@ export function createRocketPhysics(cfg = PHYSICS) {
     step,
     collide,
     inSafeZone,
+    forceLand,
     get mode() { return mode; },
     get crashReason() { return reason; },
     get thrust() { return thrust; },

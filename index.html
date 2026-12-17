@@ -24,6 +24,12 @@
     #retry { position: fixed; left: 50%; top: 58%; transform: translate(-50%, -50%); z-index: 8;
       width: min(420px, 88vw); padding: 22px 26px; text-align: center; border-radius: 14px;
       background: #0c0e1af0; border: 1px solid #e5484d; box-shadow: 0 8px 40px #000a; }
+    #victory { position: fixed; left: 50%; top: 58%; transform: translate(-50%, -50%); z-index: 8;
+      width: min(420px, 88vw); padding: 22px 26px; text-align: center; border-radius: 14px;
+      background: #0c0e1af0; border: 1px solid #4ade80; box-shadow: 0 8px 40px #000a; }
+    #victory[hidden] { display: none; }
+    #victory h2 { margin: 0 0 8px; color: #4ade80; font-size: 1.5rem; }
+    #victory p { margin: 0 0 16px; opacity: .85; line-height: 1.4; }
     #retry[hidden] { display: none; }
     #retry h2 { margin: 0 0 8px; color: #ff6b6b; font-size: 1.5rem; }
     #retry p { margin: 0 0 16px; opacity: .85; line-height: 1.4; }
@@ -37,6 +43,11 @@
     <h2>Misi gagal</h2>
     <p id="retryReason"></p>
     <button id="retryBtn">Coba lagi (R)</button>
+  </div>
+  <div id="victory" hidden>
+    <h2>Pendaratan sukses!</h2>
+    <p id="victoryTime"></p>
+    <button id="victoryBtn">Main lagi (R)</button>
   </div>
   <div id="overlay">
     <h1>Planet Head</h1>
