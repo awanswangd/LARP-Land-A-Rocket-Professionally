@@ -4,6 +4,7 @@ import { createHeadPlanet } from './graphics/headPlanet.js';
 import { createRecorder } from './recorder.js';
 import { createMetrics } from './metrics.js';
 import { createRocketMesh } from './graphics/rocket.js';
+import { createExplosion } from './graphics/explosion.js';
 import { createRocketPhysics } from './game/rocketPhysics.js';
 import { createDebugControls } from './game/debugControls.js';
 import { createVoiceControl } from './game/voiceControl.js';
@@ -11,6 +12,7 @@ import { createHandTracker } from './vision/handTracker.js';
 import { createHandControl } from './game/handControl.js';
 import { randomSpawn } from './game/spawn.js';
 import { createThrusterSound } from './audio/thrusterSound.js';
+import { createExplosionSound } from './audio/explosionSound.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
@@ -70,7 +72,11 @@ async function start() {
 
   const rocketView = createRocketMesh();
   scene.add(rocketView.object);
+  const explosion = createExplosion();
+  scene.add(explosion.object);
+  const explosionSound = createExplosionSound();
   const rocket = createRocketPhysics();
+  let previousRocketMode = rocket.mode;
   const relaunch = () => {
     const { x, y } = randomSpawn(planet.getPad(), aspect);
     rocket.reset(x, y);
@@ -172,6 +178,10 @@ async function start() {
       rocket.step(dt, pad);
       rocket.step(dt, pad);
       rocket.collide(pad, planet.state);
+      if (rocket.mode === 'crashed' && previousRocketMode !== 'crashed') {
+        explosion.trigger(rocket.state.x, rocket.state.y);
+        explosionSound.play();
+      }
       thruster.update(voice.level, rocket.mode === 'flying', dt);
       rocketView.sync(rocket);
     } else {
@@ -179,6 +189,8 @@ async function start() {
       rocketView.object.visible = false;
     }
     faceWasVisible = planet.state.visible;
+    previousRocketMode = rocket.mode;
+    explosion.update(dt);
 
     renderer.render(scene, camera);
     metrics.frameRendered(now);
