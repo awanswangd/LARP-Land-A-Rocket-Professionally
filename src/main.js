@@ -25,7 +25,7 @@ import { createVictoryScreen } from './ui/victoryScreen.js';
  * Upper limit for how often the 3D scene is redrawn. A 120 Hz screen would otherwise redraw 120 times
  * a second, taking GPU time away from the face/hand models. 0 = no limit.
  */
-const MAX_RENDER_FPS = 60;
+const MAX_RENDER_FPS = 0;
 const MIN_FRAME_MS = MAX_RENDER_FPS > 0 ? 1000 / MAX_RENDER_FPS - 1 : 0;
 
 const $ = (id) => document.getElementById(id);
