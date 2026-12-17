@@ -23,12 +23,15 @@ export function createRocketPhysics(cfg = PHYSICS) {
   let thrust = 0;
   let targetX = state.x;
   let mode = 'flying';
+  /** Why the rocket crashed: 'hard' | 'planet' | 'lost' ('' while not crashed). */
+  let reason = '';
 
   function reset(x = 0.5, y = 1.15) {
     Object.assign(state, { x, y, vx: 0, vy: 0, leanDeg: 0 });
     thrust = 0;
     targetX = x;
     mode = 'flying';
+    reason = '';
   }
 
   function setThrust(t) {
@@ -70,14 +73,17 @@ export function createRocketPhysics(cfg = PHYSICS) {
     if (overPad && state.y <= pad.topY && state.vy <= 0) {
       if (Math.abs(state.vy) >= cfg.vMaxSafe) {
         mode = 'crashed';
+        reason = 'hard';
       } else {
         mode = 'landed';
         Object.assign(state, { y: pad.topY, vx: 0, vy: 0 });
       }
     } else if (planet && Math.hypot(state.x - planet.x, state.y - planet.y) < planet.radius) {
       mode = 'crashed';
+      reason = 'planet';
     } else if (state.y < -0.1) {
       mode = 'crashed';
+      reason = 'lost';
     }
     return mode;
   }
@@ -101,6 +107,7 @@ export function createRocketPhysics(cfg = PHYSICS) {
     collide,
     inSafeZone,
     get mode() { return mode; },
+    get crashReason() { return reason; },
     get thrust() { return thrust; },
     get targetX() { return targetX; },
   };

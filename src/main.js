@@ -12,7 +12,10 @@ import { createHandTracker } from './vision/handTracker.js';
 import { createHandControl } from './game/handControl.js';
 import { randomSpawn } from './game/spawn.js';
 import { createThrusterSound } from './audio/thrusterSound.js';
+import { createExplosion } from './graphics/explosion.js';
+import { createOffscreenIndicator } from './graphics/offscreenIndicator.js';
 import { createExplosionSound } from './audio/explosionSound.js';
+import { createRetryScreen } from './ui/retryScreen.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
@@ -72,9 +75,6 @@ async function start() {
 
   const rocketView = createRocketMesh();
   scene.add(rocketView.object);
-  const explosion = createExplosion();
-  scene.add(explosion.object);
-  const explosionSound = createExplosionSound();
   const rocket = createRocketPhysics();
   let previousRocketMode = rocket.mode;
   const relaunch = () => {
@@ -89,6 +89,15 @@ async function start() {
     new Audio(new URL('./assets/rocket-booster.mp3', import.meta.url)),
   );
   let faceWasVisible = false;
+
+  // crash explosion, off-screen arrow, retry screen
+  const explosion = createExplosion();
+  scene.add(explosion.object);
+  const offscreen = createOffscreenIndicator(aspect);
+  scene.add(offscreen.object);
+  const explosionSound = createExplosionSound();
+  const retryScreen = createRetryScreen({ onRetry: relaunch });
+  let lastMode = 'flying';
 
   // fit the video+canvas inside the window, keeping the video's aspect ratio
   function fit() {
@@ -108,7 +117,7 @@ async function start() {
   window.addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     if (key === 'm') planet.togglePalette();
-    if (key === 'r') toggleRecording();
+    if (key === 'q') toggleRecording();
     if (key === 'l') {
       // session averages for the README table
       console.table({
@@ -184,13 +193,27 @@ async function start() {
       }
       thruster.update(voice.level, rocket.mode === 'flying', dt);
       rocketView.sync(rocket);
+      offscreen.update(rocket, dt);
+      if (rocket.mode === 'crashed' && lastMode !== 'crashed') {
+        explosion.trigger(rocket.state.x, rocket.state.y + 0.04);
+        explosionSound.play();
+      }
+      lastMode = rocket.mode;
+      retryScreen.update(rocket.mode, rocket.crashReason, dt);
     } else {
       thruster.update(0, false, dt);
       rocketView.object.visible = false;
+      offscreen.hide();
+      retryScreen.hide();
     }
     faceWasVisible = planet.state.visible;
-    previousRocketMode = rocket.mode;
+
+    // the explosion keeps playing even if the face is briefly lost; shake the whole picture
     explosion.update(dt);
+    const shake = explosion.shake;
+    stage.style.transform = shake > 0.01
+      ? `translate(calc(-50% + ${(Math.random() * 2 - 1) * shake * 14}px), calc(-50% + ${(Math.random() * 2 - 1) * shake * 14}px))`
+      : '';
 
     renderer.render(scene, camera);
     metrics.frameRendered(now);

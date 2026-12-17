@@ -21,16 +21,27 @@
     #recBtn { position: fixed; top: 12px; right: 12px; z-index: 6; font-size: .95rem;
       padding: 8px 18px; }
     #recBtn.recording { background: #e5484d; color: #fff; }
+    #retry { position: fixed; left: 50%; top: 58%; transform: translate(-50%, -50%); z-index: 8;
+      width: min(420px, 88vw); padding: 22px 26px; text-align: center; border-radius: 14px;
+      background: #0c0e1af0; border: 1px solid #e5484d; box-shadow: 0 8px 40px #000a; }
+    #retry[hidden] { display: none; }
+    #retry h2 { margin: 0 0 8px; color: #ff6b6b; font-size: 1.5rem; }
+    #retry p { margin: 0 0 16px; opacity: .85; line-height: 1.4; }
   </style>
 </head>
 <body>
   <div id="stage"><div id="mirror"><video id="video" playsinline muted></video></div></div>
   <div id="hud"></div>
   <button id="recBtn">● Record</button>
+  <div id="retry" hidden>
+    <h2>Misi gagal</h2>
+    <p id="retryReason"></p>
+    <button id="retryBtn">Coba lagi (R)</button>
+  </div>
   <div id="overlay">
     <h1>Planet Head</h1>
-    <p>Roket: gunakan suara untuk menerbangkan · geser telapak tangan ke kanan/kiri untuk menggerakkan roket ke kanan/kiri · <b>N</b> untuk luncurkan ulang</p>
-    <p>Kontrol lain: <b>M</b> Moon / Mars · <b>R</b> rekam · <b>L</b> statistik ke console</p>
+    <p>Roket: gunakan suara untuk menerbangkan · geser telapak tangan ke kanan/kiri untuk menggerakkan roket ke kanan/kiri · <b>R</b> untuk luncurkan ulang</p>
+    <p>Kontrol lain: <b>M</b> Moon / Mars · <b>Q</b> rekam · <b>L</b> statistik ke console</p>
     <button id="startBtn">Start camera</button>
     <div id="status"></div>
   </div>

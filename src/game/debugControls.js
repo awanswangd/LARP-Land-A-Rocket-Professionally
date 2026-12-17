@@ -6,7 +6,7 @@ export function createDebugControls(rocket, aspect, onRelaunch) {
   window.addEventListener('keydown', (e) => {
     if (['Space', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     held.add(e.code);
-    if (e.code === 'KeyN') onRelaunch();
+    if (e.code === 'KeyR') onRelaunch();
   });
   window.addEventListener('keyup', (e) => held.delete(e.code));
 
